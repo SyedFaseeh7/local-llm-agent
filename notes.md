@@ -167,7 +167,7 @@ Applications:
 In short: ANSI escape codes allow programs to control the appearance and behavior of terminal output using special character sequences.
 <hr>
 
-#### Add Streaming to Agent.
+### Add Streaming to Agent.
 Make the response appear as word by word(token by token)
 
 **Streaming** -> Real time continuous generation and flow of data from diverse sources, captured and processed as it arrives rather than stored in large batches(Data arrives as segments(small pieces)).
@@ -189,3 +189,36 @@ TTFT is the duration between sending a prompt to a LLM and recieving the first p
 Once streaming is on, we need to process the chunks accordingly.
 
 **Stream Processing**.
+<hr>
+
+### RAG - Retrieval Augmented Generation.
+Why Rag?<br>
+LLMs has a pre-training cut of date, it only knows the things it has trained on till that date. That is why we are giving it access to tools like web search etc so that it can get the info it want ,if it does not know it.
+
+But websearch searches  the internet , what about your personal files, company specific documents & policies etc?. These are sensitive files , you dont want to upload it on internet or train an LLM with it, which would be costly and time consuming.
+
+Then how will the LLM answer your query related to the content in these files?
+
+What you can do is, <u> put all these sensitive files in an **external knowledge base (A Vector DB)** </u>,and then enable the LLM to retrieve relevant information from this database through a controlled retrieval mechanism whenever needed.
+
+<u> **Why Vector DB?** - Because in Vector DB, we can do semantic search, as it stores data as vectors(embeddings).</u>
+
+**Semantic Search** - Meaning based search. not necessarily exact match.
+
+So RAG follows - 
+
+1. Retrieve - Query the Vector DB and fectch info when needed.
+2. Augment -  Append the result to the original query, this becomes the context for the LLM.
+3. Generate - Generate the final response.
+<br>
+
+To create embeddings(vectors) , we can  use
+an embedding model, which generates embedding from text, images etc..
+
+Here we use nomic-embed-text , which takes a text and generates its embedding.
+
+
+To find the similiarity between two text, 
+we need to find the <u>**Cosine Similiarity**</u>.
+
+Cosine Similarity =  (A.B) / |A|*|B|
