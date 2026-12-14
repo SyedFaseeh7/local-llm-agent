@@ -222,3 +222,46 @@ To find the similiarity between two text,
 we need to find the <u>**Cosine Similiarity**</u>.
 
 Cosine Similarity =  (A.B) / |A|*|B|
+
+#### RAG Pipeline
+
+<u>Why Do We Need to Store **Documents as Chunks** Instead of One Embedding for One Document</u>?
+
+Why Is **<u>Chunking Documents</u>** Important?
+
+If we generate one embedding for one document without chunking it, we encounter the following problems:
+
+1. Blurry or Inaccurate Embeddings
+
+By compressing an entire document — which may contain many diverse topics — into a single vector, the resulting embedding becomes "blurry" or imprecise.
+
+It fails to capture specific details effectively because the information is overly generalized.
+
+2. Re-embedding on Every Start
+
+Without a more optimized system, the current approach requires re-embedding all documents every time the program starts.
+
+This is inefficient and computationally wasteful.
+
+3. Context Window Limitation
+
+Sending an entire large document to the LLM as context is problematic, as it can exceed the LLM's context window limit.
+
+It only needs the specific instance that matches the user's query. But as we create an embedding for one whole document, we return the entire document content that matches the user's query, which is a very naive approach.
+
+It can lead to:
+
+- Truncation of information.
+- Slow processing speeds.
+- Causing the model to become "distracted" by too much irrelevant text.
+- Making it harder to find the specific answer.
+
+Basically, bloating the context window.
+
+4. Best Score Always Exists
+
+In this naive setup, the system will always return a "best" matching document based on cosine similarity, even if that document does not actually contain the answer to the user's query.
+
+It forces a match where one might not exist.
+
+We need to have a score threshold below which we should not consider the document.
