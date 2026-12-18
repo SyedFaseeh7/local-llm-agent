@@ -167,7 +167,7 @@ Applications:
 In short: ANSI escape codes allow programs to control the appearance and behavior of terminal output using special character sequences.
 <hr>
 
-#### Add Streaming to Agent.
+### Add Streaming to Agent.
 Make the response appear as word by word(token by token)
 
 **Streaming** -> Real time continuous generation and flow of data from diverse sources, captured and processed as it arrives rather than stored in large batches(Data arrives as segments(small pieces)).
@@ -189,3 +189,143 @@ TTFT is the duration between sending a prompt to a LLM and recieving the first p
 Once streaming is on, we need to process the chunks accordingly.
 
 **Stream Processing**.
+<hr>
+
+### RAG - Retrieval Augmented Generation.
+Why Rag?<br>
+LLMs has a pre-training cut of date, it only knows the things it has trained on till that date. That is why we are giving it access to tools like web search etc so that it can get the info it want ,if it does not know it.
+
+But websearch searches  the internet , what about your personal files, company specific documents & policies etc?. These are sensitive files , you dont want to upload it on internet or train an LLM with it, which would be costly and time consuming.
+
+Then how will the LLM answer your query related to the content in these files?
+
+What you can do is, <u> put all these sensitive files in an **external knowledge base (A Vector DB)** </u>,and then enable the LLM to retrieve relevant information from this database through a controlled retrieval mechanism whenever needed.
+
+<u> **Why Vector DB?** - Because in Vector DB, we can do semantic search, as it stores data as vectors(embeddings).</u>
+
+**Semantic Search** - Meaning based search. not necessarily exact match.
+
+So RAG follows - 
+
+1. Retrieve - Query the Vector DB and fectch info when needed.
+2. Augment -  Append the result to the original query, this becomes the context for the LLM.
+3. Generate - Generate the final response.
+<br>
+
+To create embeddings(vectors) , we can  use
+an embedding model, which generates embedding from text, images etc..
+
+Here we use nomic-embed-text , which takes a text and generates its embedding.
+
+
+To find the similiarity between two text, 
+we need to find the <u>**Cosine Similiarity**</u>.
+
+Cosine Similarity =  (A.B) / |A|*|B|
+
+#### RAG Pipeline
+
+<u>Why Do We Need to Store **Documents as Chunks** Instead of One Embedding for One Document</u>?
+
+Why Is **<u>Chunking Documents</u>** Important?
+
+If we generate one embedding for one document without chunking it, we encounter the following problems:
+
+1. Blurry or Inaccurate Embeddings
+
+By compressing an entire document — which may contain many diverse topics — into a single vector, the resulting embedding becomes "blurry" or imprecise.
+
+It fails to capture specific details effectively because the information is overly generalized.
+
+2. Re-embedding on Every Start
+
+Without a more optimized system, the current approach requires re-embedding all documents every time the program starts.
+
+This is inefficient and computationally wasteful.
+
+3. Context Window Limitation
+
+Sending an entire large document to the LLM as context is problematic, as it can exceed the LLM's context window limit.
+
+It only needs the specific instance that matches the user's query. But as we create an embedding for one whole document, we return the entire document content that matches the user's query, which is a very naive approach.
+
+It can lead to:
+
+- Truncation of information.
+- Slow processing speeds.
+- Causing the model to become "distracted" by too much irrelevant text.
+- Making it harder to find the specific answer.
+
+Basically, bloating the context window.
+
+4. Best Score Always Exists
+
+In this naive setup, the system will always return a "best" matching document based on cosine similarity, even if that document does not actually contain the answer to the user's query.
+
+It forces a match where one might not exist.
+
+We need to have a score threshold below which we should not consider the document.
+<hr>
+
+### Integrating a RAG Pipeline into an AI Agent — Agentic RAG
+
+1. How do we integrate RAG into an AI Agent?
+
+We can define the <u>**RAG pipeline as a tool**</u> that the agent can access and invoke whenever necessary. This is a common industry-standard approach to integrating retrieval capabilities into AI agents.
+
+Instead of making retrieval a mandatory step for every user query, we expose it as an optional capability. The LLM can then analyse the user's query and decide whether it needs additional information from an external knowledge base.
+Why expose RAG as a tool?
+- Autonomous decision-making: The agent decides when external knowledge is required.
+- Efficiency: Avoids unnecessary retrieval operations for queries the LLM can answer directly.
+- Cost and latency reduction: Reduces unnecessary embedding searches, context tokens and processing time.
+- Modularity: The RAG pipeline remains independent of the core agent logic, making it easier to maintain, test and upgrade.
+- Scalability: Multiple knowledge bases can be exposed as separate tools without redesigning the agent architecture.
+
+### 2. Implementation Steps
+Step 1 — Define the RAG pipeline
+
+Create a separate file containing the RAG logic, including the retrieval mechanism and knowledge base interaction.
+
+Step 2 — Create a tool function
+
+Define a function, for example, search_knowledge_base(), which internally invokes the search() method of the RAG pipeline.
+
+The function accepts:
+- query — The search query provided by the LLM.
+- top_k — The number of relevant chunks to retrieve.
+It returns the top K matching chunks from the knowledge base, along with their metadata where applicable.
+
+Step 3 — Register the tool
+
+Update the agent's tools list with the new tool's information, including its name, description and parameter schema.
+
+The tool description is particularly important because it helps the LLM understand when, why and how to use the tool.
+
+That's it! If the existing agent already supports dynamic tool calling, tool execution and processing tool responses, no changes to the core agent logic are necessary.
+
+### 3. What is Agentic RAG?
+Agentic RAG is an approach in which an AI agent exercises autonomous decision-making over the retrieval process rather than following a predefined, rigid retrieval workflow.
+
+A traditional RAG system becomes a basic form of Agentic RAG when the LLM is given the ability to autonomously decide when to invoke the retrieval pipeline.
+
+More advanced Agentic RAG systems can also reformulate search queries, perform multiple retrieval operations, select between different knowledge bases and evaluate whether the retrieved information is sufficient to answer the question.
+
+
+
+### 4. Traditional RAG vs. Agentic RAG
+
+| Traditional RAG | Agentic RAG |
+| :--- | :--- |
+| Retrieval is a predefined step. | Retrieval is decision-driven. |
+| Typically retrieves for every query. | Retrieves only when deemed necessary. |
+| Follows a fixed workflow. | Follows a dynamic workflow. |
+| Limited autonomy. | Autonomous decision-making. |
+| Typically performs a single retrieval operation. | Can perform multiple retrieval operations. |
+| Retrieval is controlled by application logic. | Retrieval is guided by the LLM. |
+
+### Key Takeaway
+
+Instead of hardcoding **when** retrieval should happen, we provide the agent with the **ability to retrieve** and let it autonomously decide when to exercise that ability.
+
+> In Traditional RAG, retrieval is a step in the pipeline.
+> In Agentic RAG, retrieval becomes a capability of the agent.
