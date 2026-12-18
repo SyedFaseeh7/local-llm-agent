@@ -42,6 +42,9 @@ RULES:
 6. If search results are insufficient, clearly mention that.
 7. For simple general knowledge questions, answer directly.
 8. Keep answers concise and under 100 words.
+
+If the user asks questions about Zorvex(my company or organization) policies, benefits, leave, medical cover, HR, hiring, tech processes, incident reports or travel expenses, then you MUST first call search_knowledge_base. Answer company related questions only from the text that search_knowledge_base returns. After the answer, site the sources like (leave_policy.txt #3).
+If the returned text does not contain the answer, say exactly : could not find this in the knowledge base.
 """
 },
 )

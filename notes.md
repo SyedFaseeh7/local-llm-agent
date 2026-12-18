@@ -265,3 +265,67 @@ In this naive setup, the system will always return a "best" matching document ba
 It forces a match where one might not exist.
 
 We need to have a score threshold below which we should not consider the document.
+<hr>
+
+### Integrating a RAG Pipeline into an AI Agent — Agentic RAG
+
+1. How do we integrate RAG into an AI Agent?
+
+We can define the <u>**RAG pipeline as a tool**</u> that the agent can access and invoke whenever necessary. This is a common industry-standard approach to integrating retrieval capabilities into AI agents.
+
+Instead of making retrieval a mandatory step for every user query, we expose it as an optional capability. The LLM can then analyse the user's query and decide whether it needs additional information from an external knowledge base.
+Why expose RAG as a tool?
+- Autonomous decision-making: The agent decides when external knowledge is required.
+- Efficiency: Avoids unnecessary retrieval operations for queries the LLM can answer directly.
+- Cost and latency reduction: Reduces unnecessary embedding searches, context tokens and processing time.
+- Modularity: The RAG pipeline remains independent of the core agent logic, making it easier to maintain, test and upgrade.
+- Scalability: Multiple knowledge bases can be exposed as separate tools without redesigning the agent architecture.
+
+### 2. Implementation Steps
+Step 1 — Define the RAG pipeline
+
+Create a separate file containing the RAG logic, including the retrieval mechanism and knowledge base interaction.
+
+Step 2 — Create a tool function
+
+Define a function, for example, search_knowledge_base(), which internally invokes the search() method of the RAG pipeline.
+
+The function accepts:
+- query — The search query provided by the LLM.
+- top_k — The number of relevant chunks to retrieve.
+It returns the top K matching chunks from the knowledge base, along with their metadata where applicable.
+
+Step 3 — Register the tool
+
+Update the agent's tools list with the new tool's information, including its name, description and parameter schema.
+
+The tool description is particularly important because it helps the LLM understand when, why and how to use the tool.
+
+That's it! If the existing agent already supports dynamic tool calling, tool execution and processing tool responses, no changes to the core agent logic are necessary.
+
+### 3. What is Agentic RAG?
+Agentic RAG is an approach in which an AI agent exercises autonomous decision-making over the retrieval process rather than following a predefined, rigid retrieval workflow.
+
+A traditional RAG system becomes a basic form of Agentic RAG when the LLM is given the ability to autonomously decide when to invoke the retrieval pipeline.
+
+More advanced Agentic RAG systems can also reformulate search queries, perform multiple retrieval operations, select between different knowledge bases and evaluate whether the retrieved information is sufficient to answer the question.
+
+
+
+### 4. Traditional RAG vs. Agentic RAG
+
+| Traditional RAG | Agentic RAG |
+| :--- | :--- |
+| Retrieval is a predefined step. | Retrieval is decision-driven. |
+| Typically retrieves for every query. | Retrieves only when deemed necessary. |
+| Follows a fixed workflow. | Follows a dynamic workflow. |
+| Limited autonomy. | Autonomous decision-making. |
+| Typically performs a single retrieval operation. | Can perform multiple retrieval operations. |
+| Retrieval is controlled by application logic. | Retrieval is guided by the LLM. |
+
+### Key Takeaway
+
+Instead of hardcoding **when** retrieval should happen, we provide the agent with the **ability to retrieve** and let it autonomously decide when to exercise that ability.
+
+> In Traditional RAG, retrieval is a step in the pipeline.
+> In Agentic RAG, retrieval becomes a capability of the agent.
